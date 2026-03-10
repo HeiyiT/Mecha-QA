@@ -103,12 +103,13 @@ def generate_samples(qa_pairs, kg):
             skipped += 1
             continue
 
+        question_has_triples = False
         for entity in entities:
             triples = kg.get(entity, [])
             if not triples:
-                skipped += 1
                 continue
 
+            question_has_triples = True
             for subj, pred, obj in triples:
                 triple_str = str([subj, pred, obj])
                 label = 1 if is_relevant(obj, answer) else 0
@@ -117,6 +118,9 @@ def generate_samples(qa_pairs, kg):
                     "sentence2": triple_str,
                     "label": label,
                 })
+
+        if not question_has_triples:
+            skipped += 1
 
     return samples, skipped
 
